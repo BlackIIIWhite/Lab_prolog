@@ -1,0 +1,109 @@
+% To run:
+% ?- find.
+
+% Represent a state as [CL, ML, B, CR, MR]
+
+start([3,3,left,0,0]).
+goal([0,0,right,3,3]).
+
+% Check legal state
+legal(CL, ML, CR, MR) :-
+    ML >= 0, CL >= 0, MR >= 0, CR >= 0,
+    (ML >= CL ; ML = 0),
+    (MR >= CR ; MR = 0).
+
+% ------------------- MOVES -------------------
+
+% Two missionaries left → right
+move([CL,ML,left,CR,MR],[CL,ML2,right,CR,MR2]) :-
+    MR2 is MR + 2,
+    ML2 is ML - 2,
+    legal(CL,ML2,CR,MR2).
+
+% Two cannibals left → right
+move([CL,ML,left,CR,MR],[CL2,ML,right,CR2,MR]) :-
+    CR2 is CR + 2,
+    CL2 is CL - 2,
+    legal(CL2,ML,CR2,MR).
+
+% One missionary & one cannibal left → right
+move([CL,ML,left,CR,MR],[CL2,ML2,right,CR2,MR2]) :-
+    CR2 is CR + 1,
+    CL2 is CL - 1,
+    MR2 is MR + 1,
+    ML2 is ML - 1,
+    legal(CL2,ML2,CR2,MR2).
+
+% One missionary left → right
+move([CL,ML,left,CR,MR],[CL,ML2,right,CR,MR2]) :-
+    MR2 is MR + 1,
+    ML2 is ML - 1,
+    legal(CL,ML2,CR,MR2).
+
+% One cannibal left → right
+move([CL,ML,left,CR,MR],[CL2,ML,right,CR2,MR]) :-
+    CR2 is CR + 1,
+    CL2 is CL - 1,
+    legal(CL2,ML,CR2,MR).
+
+% Two missionaries right → left
+move([CL,ML,right,CR,MR],[CL,ML2,left,CR,MR2]) :-
+    MR2 is MR - 2,
+    ML2 is ML + 2,
+    legal(CL,ML2,CR,MR2).
+
+% Two cannibals right → left
+move([CL,ML,right,CR,MR],[CL2,ML,left,CR2,MR]) :-
+    CR2 is CR - 2,
+    CL2 is CL + 2,
+    legal(CL2,ML,CR2,MR).
+
+% One missionary & one cannibal right → left
+move([CL,ML,right,CR,MR],[CL2,ML2,left,CR2,MR2]) :-
+    CR2 is CR - 1,
+    CL2 is CL + 1,
+    MR2 is MR - 1,
+    ML2 is ML + 1,
+    legal(CL2,ML2,CR2,MR2).
+
+% One missionary right → left
+move([CL,ML,right,CR,MR],[CL,ML2,left,CR,MR2]) :-
+    MR2 is MR - 1,
+    ML2 is ML + 1,
+    legal(CL,ML2,CR,MR2).
+
+% One cannibal right → left
+move([CL,ML,right,CR,MR],[CL2,ML,left,CR2,MR]) :-
+    CR2 is CR - 1,
+    CL2 is CL + 1,
+    legal(CL2,ML,CR2,MR).
+
+% ------------------- PATH SEARCH -------------------
+
+path(State, State, _, MovesList) :-
+    output(MovesList).
+
+path([CL1,ML1,B1,CR1,MR1], Goal, Explored, MovesList) :-
+    move([CL1,ML1,B1,CR1,MR1], [CL2,ML2,B2,CR2,MR2]),
+    \+ member([CL2,ML2,B2,CR2,MR2], Explored),
+    path([CL2,ML2,B2,CR2,MR2],
+         Goal,
+         [[CL2,ML2,B2,CR2,MR2] | Explored],
+         [[[CL2,ML2,B2,CR2,MR2],[CL1,ML1,B1,CR1,MR1]] | MovesList]).
+
+% ------------------- OUTPUT -------------------
+
+output([]) :- nl.
+output([[A,B] | MovesList]) :-
+    output(MovesList),
+    write(B), write(' -> '), write(A), nl.
+
+% ------------------- RUN -------------------
+
+find :-
+    path([3,3,left,0,0], [0,0,right,3,3], [[3,3,left,0,0]], _).
+
+
+
+
+execute command :-find.
